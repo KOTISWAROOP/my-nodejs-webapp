@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Node.js DevOps Velocity POC</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 800px;
+            width: 100%;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        .info-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #667eea;
+        }
+        .info-box h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .info-box p {
+            color: #666;
+            line-height: 1.6;
+        }
+        .api-links {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 30px;
+        }
+        .api-link {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            text-decoration: none;
+            transition: transform 0.2s, background 0.2s;
+        }
+        .api-link:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+        .status {
+            display: inline-block;
+            padding: 5px 15px;
+            background: #28a745;
+            color: white;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+        .version-info {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            color: #999;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Node.js Web Application</h1>
+        <p class="subtitle">ServiceNow DevOps Velocity POC <span class="status">RUNNING</span></p>
+        
+        <div class="info-box">
+            <h3>📋 Application Information</h3>
+            <p><strong>Purpose:</strong> Demonstration application for ServiceNow DevOps Velocity integration with GitHub Actions CI/CD pipeline.</p>
+            <p><strong>Technology Stack:</strong> Node.js, Express.js, GitHub Actions</p>
+        </div>
+
+        <div class="info-box">
+            <h3>🔗 Available API Endpoints</h3>
+            <div class="api-links">
+                <a href="/api/health" class="api-link" target="_blank">Health Check</a>
+                <a href="/api/health/detailed" class="api-link" target="_blank">Detailed Health</a>
+                <a href="/api/version" class="api-link" target="_blank">Version Info</a>
+                <a href="/api/status" class="api-link" target="_blank">API Status</a>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <h3>✅ CI/CD Pipeline Stages</h3>
+            <p>
+                1. Code Checkout<br>
+                2. Install Dependencies<br>
+                3. Code Linting<br>
+                4. Security Audit<br>
+                5. Unit Testing<br>
+                6. Build Application<br>
+                7. Docker Image Build<br>
+                8. Deploy to Environment<br>
+                9. ServiceNow Change Management Integration
+            </p>
+        </div>
+
+        <div class="version-info">
+            <p id="version-display">Version: Loading...</p>
+        </div>
+    </div>
+
+    <script>
+        // Fetch and display version information
+        fetch('/api/version')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('version-display').textContent = 
+                    `Version: ${data.version} | Build: ${data.buildNumber} | Environment: ${data.environment}`;
+            })
+            .catch(error => {
+                document.getElementById('version-display').textContent = 
+                    'Version: 1.0.0 | Environment: development';
+            });
+    </script>
+</body>
+</html>

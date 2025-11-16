@@ -1,0 +1,39 @@
+{
+  "name": "my-nodejs-webapp",
+  "version": "1.0.0",
+  "description": "Simple Node.js web application for ServiceNow DevOps Velocity POC",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "nodemon src/app.js",
+    "test": "jest --coverage",
+    "test:unit": "jest --testPathPattern=tests/",
+    "lint": "eslint src/**/*.js",
+    "lint:fix": "eslint src/**/*.js --fix",
+    "security:audit": "npm audit --audit-level=moderate",
+    "build": "echo 'Build completed successfully'",
+    "deploy:dev": "echo 'Deploying to DEV environment'",
+    "deploy:staging": "echo 'Deploying to STAGING environment'",
+    "deploy:prod": "echo 'Deploying to PRODUCTION environment'"
+  },
+  "keywords": ["nodejs", "express", "devops", "servicenow"],
+  "author": "Your Name",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "dotenv": "^16.3.1",
+    "cors": "^2.8.5",
+    "helmet": "^7.1.0",
+    "winston": "^3.11.0"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "supertest": "^6.3.3",
+    "nodemon": "^3.0.2",
+    "eslint": "^8.56.0"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  }
+}
