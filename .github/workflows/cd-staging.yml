@@ -1,0 +1,84 @@
+name: CD - Deploy to STAGING
+
+on:
+  workflow_dispatch:
+    inputs:
+      change_request_number:
+        description: 'ServiceNow Change Request Number'
+        required: false
+        type: string
+
+env:
+  NODE_VERSION: '18.x'
+  ENVIRONMENT: 'staging'
+
+jobs:
+  create-servicenow-change:
+    name: Create/Validate Change Request
+    runs-on: ubuntu-latest
+    outputs:
+      change_request_number: ${{ steps.get-change.outputs.change_number }}
+    
+    steps:
+      - name: Get or Create Change Request
+        id: get-change
+        run: |
+          if [ -n "${{ github.event.inputs.change_request_number }}" ]; then
+            echo "change_number=${{ github.event.inputs.change_request_number }}" >> $GITHUB_OUTPUT
+            echo "📋 Using existing change: ${{ github.event.inputs.change_request_number }}"
+          else
+            RESPONSE=$(curl -X POST "https://${{ secrets.SERVICENOW_INSTANCE }}/api/sn_devops/v1/devops/change/create" \
+              -H "Content-Type: application/json" \
+              -u "${{ secrets.SERVICENOW_USERNAME }}:${{ secrets.SERVICENOW_PASSWORD }}" \
+              -d '{
+                "attributes": {
+                  "short_description": "Deploy my-nodejs-webapp to STAGING - Build #${{ github.run_number }}",
+                  "description": "Automated deployment to STAGING environment",
+                  "type": "standard",
+                  "priority": "2",
+                  "risk": "medium",
+                  "environment": "staging"
+                }
+              }')
+            
+            CHANGE_NUMBER=$(echo $RESPONSE | jq -r '.result.number')
+            echo "change_number=$CHANGE_NUMBER" >> $GITHUB_OUTPUT
+            echo "✅ New change created: $CHANGE_NUMBER"
+          fi
+
+  deploy-to-staging:
+    name: Deploy to STAGING Environment
+    runs-on: ubuntu-latest
+    needs: create-servicenow-change
+   
+    
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Run Tests
+        run: npm test
+
+      - name: Deploy to STAGING
+        run: |
+          echo "🚀 Deploying to STAGING..."
+          npm run deploy:staging
+          echo "✅ Deployment completed"
+
+      - name: Update ServiceNow
+        run: |
+          curl -X PATCH "https://${{ secrets.SERVICENOW_INSTANCE }}/api/now/table/change_request?sysparm_query=number=${{ needs.create-servicenow-change.outputs.change_request_number }}" \
+            -H "Content-Type: application/json" \
+            -u "${{ secrets.SERVICENOW_USERNAME }}:${{ secrets.SERVICENOW_PASSWORD }}" \
+            -d '{
+              "state": "3",
+              "work_notes": "Deployment to STAGING completed - Build #${{ github.run_number }}"
+            }'
